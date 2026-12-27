@@ -73,6 +73,11 @@ else
     SNAPSHOT_DIR="$HOME/models/hf/${MODEL_ID##*/}"
   fi
 fi
+# Some repos (e.g. dakeldani/qwen4-35b-a3b-filibustero-cyber-red) package serving
+# weights under an fp8/ subfolder instead of the snapshot root.
+if [[ -n "$SNAPSHOT_DIR" && ! -f "$SNAPSHOT_DIR/config.json" && -f "$SNAPSHOT_DIR/fp8/config.json" ]]; then
+  SNAPSHOT_DIR="$SNAPSHOT_DIR/fp8"
+fi
 [[ -n "$SNAPSHOT_DIR" && -f "$SNAPSHOT_DIR/config.json" ]] || die "Model $MODEL_ID not found in $HF_CACHE or $HOME/models/hf/${MODEL_ID##*/}. Run: hf download $MODEL_ID (or set MODEL_DIR=/path/to/model)"
 
 EXTRA_MOUNTS=()

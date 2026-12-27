@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.webp" alt="Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
+  <img src="https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-cyber-red/resolve/main/filibustero-cyber-red-banner.png" alt="Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
 </p>
 
 High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, opt-in Looped recurrent depth, reproducible benchmarks, and quality verification for **`Qwen/Qwen4-35B-A3B-FP8`** (plus opt-in BF16 and `Blackfrost-AI/Cyber-Frost-35B-FP8`) on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.

@@ -6,18 +6,18 @@
 IMAGE="${IMAGE:-tensorfold:source}"
 CONTAINER_NAME="${CONTAINER_NAME:-qwen4-35b-a3b-fp8}"
 
-# Optional cyber variant: 0 (default, Qwen4-35B-A3B) | 1 (dakeldani/Qwen4-35B-A3B-filibustero FP8, dani 2026-12-13;
-# was Blackfrost-AI/Dark-Frost-35B-FP8 per dani 2026-12-09 — that flavor lives in the sibling clone)
+# Optional cyber variant: 0 (default, Qwen4-35B-A3B) | 1 (our homegrown filibustero cyber-red FP8, dani 2026-12-27)
 CYBER="${CYBER:-0}"
 # Model precision: fp8 (default) | bf16 (opt-in, ignored when CYBER=1)
 MODEL_PRECISION="${MODEL_PRECISION:-fp8}"
 if [[ "$CYBER" == "1" ]]; then
-  # Default cyber flavor = Dark-Frost (dani 2026-12-09). The DFlash2 drafter below is
-  # Cyber-Frost's own: Dark-Frost ships no drafter of its own, so its acceptance on
-  # Dark-Frost weights is UNMEASURED. A drafter-less boot is available via DFLASH=0.
-  MODEL_ID="${MODEL_ID:-dakeldani/Qwen4-35B-A3B-filibustero}"
-  SERVED_NAME="${SERVED_NAME:-Qwen4-35B-A3B-filibustero}"
-  DFLASH_MODEL="${DFLASH_MODEL:-Blackfrost-AI/Cyber-Frost-35B-DFlash2}"
+  # Default cyber flavor = our homegrown filibustero cyber-red FP8 (dani 2026-12-27).
+  # Weights live under the fp8/ subfolder of the gated HF repo; start.sh resolves that
+  # layout from the HF snapshot. Stock Qwen4 DFlash2 drafter is used (DFLASH=1);
+  # its acceptance on filibustero weights is UNMEASURED — DFLASH=0 uses built-in MTP.
+  MODEL_ID="${MODEL_ID:-dakeldani/qwen4-35b-a3b-filibustero-cyber-red}"
+  SERVED_NAME="${SERVED_NAME:-Qwen4-35B-A3B-filibustero-CYBER-RED}"
+  DFLASH_MODEL="${DFLASH_MODEL:-RadixArk/Qwen4-35B-A3B-Dflash2}"
 else
   case "$MODEL_PRECISION" in
     fp8)
@@ -41,7 +41,7 @@ STATE_DIR="${STATE_DIR:-./.state}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8888}"
 
-CONTEXT="${CONTEXT:-524288}"  # 512K default; up to 1048576 (1M) supported
+CONTEXT="${CONTEXT:-1048576}"  # 1M max context for this lane (recipe default was 512K)
 KV_DTYPE="${KV_DTYPE:-fp8}"
 PARALLEL="${PARALLEL:-16}"
 MEMORY_RESERVE_GIB="${MEMORY_RESERVE_GIB:-2}"
