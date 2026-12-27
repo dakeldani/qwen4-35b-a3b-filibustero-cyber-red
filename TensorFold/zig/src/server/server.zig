@@ -307,7 +307,10 @@ pub const Server = struct {
         const required = if (f.get("tool_call_required")) |r| r.truthy() else false;
         const one_call = if (f.get("tool_call_single")) |x| x.truthy() else false;
         const all = has_tools and !required and (tool_grammar.autoAllEnv() catch return cx.fail(.server, "invalid TF_DSV41_TOOL_GRAMMAR: expected 0 or 1", .{}));
-        if (has_tools and required) {
+        // 2026-12-27: tool_choice="required" degrades to auto unless
+        // TENSORFOLD_REQUIRED_TOOL_GRAMMAR=1 (avoids forced tool loops in agent harnesses).
+        const required_enforced = std.c.getenv("TENSORFOLD_REQUIRED_TOOL_GRAMMAR") != null and std.mem.eql(u8, std.mem.trim(u8, std.mem.span(std.c.getenv("TENSORFOLD_REQUIRED_TOOL_GRAMMAR") orelse ""), " "), "1");
+        if (has_tools and required and required_enforced) {
             try srv.admitToolChoice(cx, f, has_tools);
             request.structure = try tool_grammar.structure(srv, cx, tools, !one_call, thinking);
         } else if (has_tools and srv.info.capability(.structures) and tool_grammar.autoWanted(tools, all) and srv.grammarCompiler() != null) {

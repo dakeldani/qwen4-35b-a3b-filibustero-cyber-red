@@ -19,7 +19,7 @@ pub const Limits = struct {
             .videos = if (v) |x| if (x.video) |o| o.max_videos else null else null,
             .context_window = info.context_window,
             .default_output_tokens = default_max_tokens,
-            .tool_choice_required = info.capability(.structures),
+            .tool_choice_required = info.capability(.structures) and (std.c.getenv("TENSORFOLD_REQUIRED_TOOL_GRAMMAR") != null and std.mem.eql(u8, std.mem.trim(u8, std.mem.span(std.c.getenv("TENSORFOLD_REQUIRED_TOOL_GRAMMAR") orelse ""), " "), "1")),
         };
     }
 
