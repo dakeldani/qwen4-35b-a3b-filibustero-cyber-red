@@ -52,7 +52,7 @@ This is a cyber-domain, refusal-reduced fine-tune of Qwen4-35B-A3B. Outputs are 
 - **1M Context, 16 Concurrent Streams, FP8 KV**: Defaults to `1,048,576` (1M) context with `PARALLEL=16` concurrent streams in FP8 KV.
 - **Custom Blackwell Kernels (`sm_121`)**: Fine-grained `1×64` `FP8G` quantization, pre-quantized W8A8 prompt GEMMs, `BM=128` MoE prefill, 2-CTA Cluster Split-K Hyper-Connections, single-kernel chunked WY Tensor-Core GDN prefill, and hardened 128K–1M QSA sparse attention.
 - **Multimodal & Zero-VRAM Engram**: `--vision` enabled (up to 50 images) with SSD-backed Engram/PLE (`0 B` VRAM).
-- **Opt-In Looped Recurrent Depth**: Built-in support for `Looped-Qwen4-35B-A3B` (`LOOP_PASSES=2|3`, `~23 MB` sidecar, zero duplicate base weights).
+- **Looped Recurrent Depth (Default T=3)**: Built-in support for `Looped-Qwen4-35B-A3B` (`LOOP_PASSES=3` default, `~23 MB` sidecar, zero duplicate base weights; `LOOP_PASSES=1` returns to stock 40-layer T=1).
 - **Verified Quality**: **92.3%** overall on the SparkDash quality-bench (1,238 items, 2026-12-27) and **7/7** on `scripts/quality_check.py`.
 
 ---
@@ -133,7 +133,21 @@ HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red -
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
-### 3. Start, Stop & Query the Server
+### 3. Download Looped Sidecar Adapters (Default T=3)
+
+`./start.sh` defaults to `LOOP_PASSES=3`; download the pinned v2.2 sidecar adapters before first boot:
+
+```bash
+mkdir -p ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/{default_t2,default_t3}
+for t in 2 3; do
+  curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/1574631bdf25566d969a65292cc41234da4228c8/mlx/default_t${t}/loop_adapter_mlx.json" \
+    -o ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t${t}/loop_adapter_mlx.json
+  curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/1574631bdf25566d969a65292cc41234da4228c8/mlx/default_t${t}/loop_adapter_mlx.safetensors" \
+    -o ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t${t}/loop_adapter_mlx.safetensors
+done
+```
+
+### 4. Start, Stop & Query the Server
 
 ```bash
 ./start.sh              # Start OpenAI-compatible server on http://0.0.0.0:8888/v1
@@ -191,7 +205,7 @@ Thinking is unlimited by default (`THINKING_BUDGET=0`, `THINKING_RESERVE=0`) wit
 | `CHUNK` | `4352` | Prefill chunk size (tokens) |
 | `MTP_CONFIDENCE` / `MTP_DRAFTS` / `MTP_DRAFTS_GREEDY` | `-0.35` / `6` / `8` | Multi-token prediction speculative decoding parameters |
 | `VISION` / `VISION_MAX_IMAGES` | `1` / `50` | Enable multimodal vision support |
-| `LOOP_PASSES` / `LOOP_CD_OMEGA` | unset | Opt-in Looped recurrent depth (`2` or `3` passes; optional LoopCD-Hidden) |
+| `LOOP_PASSES` / `LOOP_CD_OMEGA` | `3` / unset | Looped recurrent depth (`3` passes default, 72 effective layers; `1` = stock T=1; optional LoopCD-Hidden) |
 | `DFLASH` / `DFLASH_MODEL` / `DFLASH_TAP` | `1` / `RadixArk/Qwen4-35B-A3B-Dflash2` / `6` | DFlash2 speculative drafter (default on single-GPU; set `DFLASH=0` for built-in MTP) |
 | `THINKING_BUDGET` / `THINKING_RESERVE` | `0` / `0` | Cap reasoning tokens; keep `max_tokens` for the answer. `0` disables each cap (default) |
 | `REASONING_EFFORT` | unset | Optional `low`, `medium`, `high`, or `xhigh` when the chat template supports it |
@@ -211,27 +225,27 @@ DFLASH=0 ./start.sh restart    # Switch to built-in MTP drafter
 
 ---
 
-## Looped Recurrent Depth (Opt-In)
+## Looped Recurrent Depth (Default T=3)
 
-Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 sidecar, zero duplicate base weights). Disabled by default (`T=1`, standard 40-layer execution).
+Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 sidecar, zero duplicate base weights). Enabled by default at `LOOP_PASSES=3` (`T=3`, 72 effective layers); set `LOOP_PASSES=1` for stock 40-layer execution. The sidecar adapters below must be present before first boot:
 
 1. **Download sidecar adapters**:
    ```bash
    mkdir -p ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/{default_t2,default_t3}
    for t in 2 3; do
-     curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/main/mlx/default_t${t}/loop_adapter_mlx.json" \
+     curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/1574631bdf25566d969a65292cc41234da4228c8/mlx/default_t${t}/loop_adapter_mlx.json" \
        -o ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t${t}/loop_adapter_mlx.json
-     curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/main/mlx/default_t${t}/loop_adapter_mlx.safetensors" \
+     curl -fsSL "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/resolve/1574631bdf25566d969a65292cc41234da4228c8/mlx/default_t${t}/loop_adapter_mlx.safetensors" \
        -o ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t${t}/loop_adapter_mlx.safetensors
    done
    ```
 
-2. **Launch with `LOOP_PASSES=2` or `3`** (no rebuild needed):
+2. **Launch** (no rebuild needed; `LOOP_PASSES=3` is the default):
    ```bash
-   LOOP_PASSES=3 ./start.sh restart                      # T=3 (72 effective layers)
+   ./start.sh restart                                    # Default: T=3 (72 effective layers)
    LOOP_PASSES=2 ./start.sh restart                      # T=2 (56 effective layers)
    LOOP_PASSES=3 LOOP_CD_OMEGA=0.15 ./start.sh restart   # T=3 + LoopCD-Hidden
-   ./start.sh restart                                    # Return to T=1
+   LOOP_PASSES=1 ./start.sh restart                      # Return to stock T=1 (40 layers)
    ```
 
 ---

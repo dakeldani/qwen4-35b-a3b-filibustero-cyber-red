@@ -1,5 +1,16 @@
 # Changelog — qwen4-filibusterismo
 
+## Unreleased — looped-qwen4: looped recurrent depth on by default
+
+- `scripts/config.sh`: `LOOP_PASSES` defaults to `3` (T=3, 72 effective layers);
+  set `LOOP_PASSES=1` to return to stock 40-layer T=1. `.env.example` aligned.
+- README: Looped Recurrent Depth is default-on (T=3); sidecar download step
+  added to Quick Start (before start/stop) and pinned to v2.2 commit
+  `1574631bdf25566d969a65292cc41234da4228c8`.
+- Verification: `bash -n` clean; `DRY_RUN=1 ./start.sh` passes
+  `TF_FLASHNEXT_LOOP_DIR=/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t3`
+  and `TF_FLASHNEXT_LOOP_PASSES=3`.
+
 ## v1.0.0 - 2026-12-27 — filibustero cyber-red is the only lane; CYBER plumbing removed
 
 - `scripts/config.sh`: deleted the `CYBER` switch and the `MODEL_PRECISION` fp8/bf16
