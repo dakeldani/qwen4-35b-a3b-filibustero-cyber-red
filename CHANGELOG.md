@@ -1,6 +1,6 @@
 # Changelog — qwen4-filibusterismo
 
-## v1.0 - 2026-12-27 — filibustero cyber-red is the only lane; CYBER plumbing removed
+## v1.0.0 - 2026-12-27 — filibustero cyber-red is the only lane; CYBER plumbing removed
 
 - `scripts/config.sh`: deleted the `CYBER` switch and the `MODEL_PRECISION` fp8/bf16
   stock-Qwen paths. `MODEL_ID`/`SERVED_NAME` are unconditionally
