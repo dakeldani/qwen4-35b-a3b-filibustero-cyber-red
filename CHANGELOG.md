@@ -1,15 +1,39 @@
 # Changelog — qwen4-filibusterismo
 
-## Unreleased — looped-qwen4: looped recurrent depth on by default
+## v1.0.1 - 2026-12-28 — looped-qwen4: looped recurrent depth default (T=3), sidecar pinned to v2.2
+
+Branch `looped-qwen4` (base `be3fe23`, v1.0.0).
 
 - `scripts/config.sh`: `LOOP_PASSES` defaults to `3` (T=3, 72 effective layers);
-  set `LOOP_PASSES=1` to return to stock 40-layer T=1. `.env.example` aligned.
-- README: Looped Recurrent Depth is default-on (T=3); sidecar download step
-  added to Quick Start (before start/stop) and pinned to v2.2 commit
-  `1574631bdf25566d969a65292cc41234da4228c8`.
-- Verification: `bash -n` clean; `DRY_RUN=1 ./start.sh` passes
+  set `LOOP_PASSES=1` to return to stock 40-layer T=1 (no loop env passed).
+  `LOOP_DIR` and `LOOP_CD_OMEGA` remain opt-in.
+- `.env.example`: added `LOOP_PASSES=3` aligned with `config.sh`.
+- `README.md`: Looped Recurrent Depth documented as default-on (T=3) in the
+  intro, highlights, config table, and Looped section; `LOOP_PASSES=1` shown as
+  the stock-T=1 override; added Quick Start step 3 "Download Looped Sidecar
+  Adapters (Default T=3)" before start/stop (start/stop renumbered to step 4).
+  Sidecar download URLs pinned to `sliderforthewin/Looped-Qwen4-35B-A3B` commit
+  `1574631bdf25566d969a65292cc41234da4228c8` (v2.2; the HF repo has no tags, so
+  a commit SHA is the pin) instead of floating `resolve/main`. Version header
+  bumped to v1.0.1; added an agent-first pointer header directing agents to
+  `AGENTS.md`.
+- `AGENTS.md`: added top-to-bottom setup guide for agents — prerequisites, image
+  build (`scripts/rebuild.sh`), model + DFlash2 downloads, pinned v2.2 sidecar
+  adapter download and verification, configuration defaults, dry-run preflight,
+  start/stop/query, log check for the loaded looped adapter, quality/bench
+  commands, and working rules.
+- `CHANGELOG.md`: detailed branch entries and version bump.
+- bab cache: downloaded v2.2 adapters (`mlx/default_t2`, `mlx/default_t3`) to
+  `~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/`; `default_t3`
+  JSON `gate_lora_rank=0`, `num_passes=3`, source sha256 `48a98257…`; sizes
+  23,891,136 B (t2) / 24,515,568 B (t3).
+- Verification: `bash -n start.sh scripts/config.sh scripts/banner.sh` clean;
+  `DRY_RUN=1 ./start.sh` passes
   `TF_FLASHNEXT_LOOP_DIR=/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t3`
-  and `TF_FLASHNEXT_LOOP_PASSES=3`.
+  and `TF_FLASHNEXT_LOOP_PASSES=3`; `LOOP_PASSES=1 DRY_RUN=1 ./start.sh` emits
+  no loop env; pinned adapter URLs return HTTP 200; v2.2 safetensors header
+  matches the loader (54 tensors, rank 128, `delta_rms_match: true`, `*_tanh`
+  keys).
 
 ## v1.0.0 - 2026-12-27 — filibustero cyber-red is the only lane; CYBER plumbing removed
 

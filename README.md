@@ -3,7 +3,7 @@
 <p align="center">
   <sub>by <a href="https://x.com/dakeldani">dakeldani</a></sub>
   <br>
-  <sub><b>Recipe v1.0.0</b> · 2026-12-27</sub>
+  <sub><b>Recipe v1.0.1</b> · 2026-12-28</sub>
   <br><br>
   <a href="https://github.com/sponsors/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Sponsor%20me%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor me on GitHub" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
   <a href="https://x.com/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Follow%20me%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow dakeldani on X" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
@@ -17,7 +17,9 @@
   <img src=".github/filibustero-cyber-red-banner.png" alt="Filibustero Cyber-Red — Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
 </p>
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, opt-in Looped recurrent depth, reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+> **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
+
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, default Looped recurrent depth (T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
 
 > Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
 
