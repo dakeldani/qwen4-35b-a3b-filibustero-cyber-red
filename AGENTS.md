@@ -3,7 +3,7 @@
 Top-to-bottom setup for agents working with this recipe on an NVIDIA DGX Spark
 (GB10, `sm_121`). Run every command from the recipe root
 (`~/.runners/qwen4-35b-a3b-filibustero-cyber-red` on bab). The recipe serves
-`dakeldani/qwen4-35b-a3b-filibustero-cyber-red` via TensorFold (`flashnext`)
+`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` via TensorFold (`flashnext`)
 with DFlash2 drafting and looped recurrent depth enabled by default at `T=3`.
 
 ## 1. Prerequisites
@@ -11,14 +11,14 @@ with DFlash2 drafting and looped recurrent depth enabled by default at `T=3`.
 - NVIDIA DGX Spark (GB10, `sm_121`), NVIDIA Container Toolkit (`docker --gpus all`),
   CUDA 13.0+ driver, `curl`, Python 3.
 - Hugging Face CLI (`hf` or `huggingface-cli`) and auth for the gated model repo
-  `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` (`hf auth login`).
+  `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` (`hf auth login`).
 - `HF_CACHE` defaults to `~/.cache/huggingface` and is mounted read-only into the
   container as `/huggingface`. Model weights, DFlash2 drafter, and loop sidecar
   adapters must all live under this cache.
 - Check what is already present before downloading anything:
   ```bash
   docker image inspect tensorfold:source >/dev/null 2>&1 && echo "image ok" || echo "need build"
-  ls ~/.cache/huggingface/hub/models--dakeldani--qwen4-35b-a3b-filibustero-cyber-red/snapshots 2>/dev/null
+  ls ~/.cache/huggingface/hub/models--dakeldani--qwen4-35b-a3b-filibustero-cyber-red-FP8/snapshots 2>/dev/null
   ls ~/.cache/huggingface/hub/models--RadixArk--Qwen4-35B-A3B-Dflash2/snapshots 2>/dev/null
   ls ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/{default_t2,default_t3} 2>/dev/null
   ```
@@ -44,12 +44,11 @@ Confirm `docker image inspect tensorfold:source` succeeds before starting.
 explicit:
 
 ```bash
-HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red --max-workers 4
+HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8 --max-workers 4
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
-The model repo packages serving weights under an `fp8/` subfolder; `start.sh`
-resolves that layout from the HF snapshot automatically.
+The FP8 repo keeps `config.json` and serving weights at the repository root.
 
 ## 4. Download Pinned Looped Sidecar Adapters (Required)
 
@@ -86,7 +85,7 @@ Defaults live in `scripts/config.sh`; override via environment or a local `.env`
 
 | Variable | Default | Notes |
 |---|---|---|
-| `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | Gated repo, `fp8/` subfolder |
+| `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | Gated FP8 repo; serving weights at root |
 | `HOST` / `PORT` | `0.0.0.0` / `8888` | OpenAI-compatible endpoint |
 | `CONTEXT` / `PARALLEL` / `KV_DTYPE` | `1048576` / `16` / `fp8` | 1M ctx, 16 streams |
 | `LOOP_PASSES` | `3` | T=3 (72 effective layers); set `1` for stock T=1 |

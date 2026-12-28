@@ -3,7 +3,7 @@
 <p align="center">
   <sub>by <a href="https://x.com/dakeldani">dakeldani</a></sub>
   <br>
-  <sub><b>Recipe v1.0.1</b> · 2026-12-28</sub>
+  <sub><b>Recipe v1.0.2</b> · 2026-12-28</sub>
   <br><br>
   <a href="https://github.com/sponsors/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Sponsor%20me%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor me on GitHub" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
   <a href="https://x.com/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Follow%20me%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow dakeldani on X" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
@@ -19,7 +19,7 @@
 
 > **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, default Looped recurrent depth (T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, default Looped recurrent depth (T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
 
 > Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
 
@@ -117,7 +117,7 @@ Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS**.
 ### Prerequisites
 - NVIDIA DGX Spark (GB10, `sm_121`) with NVIDIA Container Toolkit (`docker --gpus all`)
 - CUDA 13.0+ driver
-- Local Hugging Face cache containing `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` (gated — HF auth required)
+- Local Hugging Face cache containing `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` (gated — HF auth required)
 
 ### 1. Build the Container Image (First Run)
 
@@ -131,7 +131,7 @@ Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS**.
 
 ```bash
 # Download model weights + DFlash2 drafter (~0.75 GiB) into ~/.cache/huggingface
-HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red --max-workers 4
+HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8 --max-workers 4
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
@@ -194,7 +194,7 @@ Thinking is unlimited by default (`THINKING_BUDGET=0`, `THINKING_RESERVE=0`) wit
 
 | Variable | Default | Description |
 |---|---:|---|
-| `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | The only lane on this branch (gated HF repo; `fp8/` subfolder) |
+| `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | The only lane on this branch (gated FP8 repo; serving weights at root) |
 | `PORT` / `HOST` | `8888` / `0.0.0.0` | Server bind address and port |
 | `CONTEXT` | `1048576` | Default 1M context window |
 | `KV_DTYPE` | `fp8` | KV cache precision (`fp8` or `bf16`) |
@@ -284,4 +284,4 @@ Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 s
 
 ## License
 
-This repository and its scripts, benchmarks, and TensorFold modifications are licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details. Third-party components in `TensorFold/LICENSES/` and model weights (`Qwen/Qwen4-35B-A3B`, `dakeldani/qwen4-35b-a3b-filibustero-cyber-red`) remain subject to their respective licenses.
+This repository and its scripts, benchmarks, and TensorFold modifications are licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details. Third-party components in `TensorFold/LICENSES/` and model weights (`Qwen/Qwen4-35B-A3B`, `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`) remain subject to their respective licenses.

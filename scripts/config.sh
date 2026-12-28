@@ -8,11 +8,11 @@ CONTAINER_NAME="${CONTAINER_NAME:-qwen4-35b-a3b-fp8}"
 
 # The only lane on this branch: our homegrown filibustero cyber-red FP8
 # (red-team cybersecurity post-training of Qwen4-35B-A3B; dani 2026-12-27).
-# Weights live under the fp8/ subfolder of the gated HF repo; start.sh resolves
-# that layout from the HF snapshot. Stock Qwen4 DFlash2 drafter is used
+# Weights live at the root of the gated HF repo; start.sh resolves the HF
+# snapshot directly. Stock Qwen4 DFlash2 drafter is used
 # (DFLASH=1); its acceptance on filibustero weights is UNMEASURED — DFLASH=0
 # uses built-in MTP.
-MODEL_ID="${MODEL_ID:-dakeldani/qwen4-35b-a3b-filibustero-cyber-red}"
+MODEL_ID="${MODEL_ID:-dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8}"
 SERVED_NAME="${SERVED_NAME:-Qwen4-35B-A3B-filibustero-CYBER-RED}"
 DFLASH_MODEL="${DFLASH_MODEL:-RadixArk/Qwen4-35B-A3B-Dflash2}"
 HF_CACHE="${HF_CACHE:-$HOME/.cache/huggingface}"

@@ -1,5 +1,19 @@
 # Changelog — qwen4-filibusterismo
 
+## v1.0.2 - 2026-12-28 — MODEL_ID points to the dedicated cyber-red FP8 repo
+
+- `scripts/config.sh`: `MODEL_ID` defaults to
+  `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` (gated; serving weights at
+  repository root). `SERVED_NAME` stays `Qwen4-35B-A3B-filibustero-CYBER-RED`.
+- `start.sh`: removed the old `fp8/` subfolder fallback; the HF snapshot root is
+  used directly. Updated the tokenizer fallback comment.
+- `README.md` and `AGENTS.md`: model repo ID, cache path, download commands, and
+  config table aligned with the new repo; README version header bumped to v1.0.2.
+- Verification: `bash -n` clean on the recipe scripts; `DRY_RUN=1 ./start.sh`
+  with a stub cache resolved `models--dakeldani--qwen4-35b-a3b-filibustero-cyber-red-FP8`
+  at the snapshot root and kept the T=3 loop env and DFlash2 drafter; the
+  missing-model error names the new repo. No container started.
+
 ## v1.0.1 - 2026-12-28 — looped-qwen4: looped recurrent depth default (T=3), sidecar pinned to v2.2
 
 Branch `looped-qwen4` (base `be3fe23`, v1.0.0).

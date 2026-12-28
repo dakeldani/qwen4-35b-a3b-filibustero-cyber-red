@@ -109,11 +109,6 @@ else
     SNAPSHOT_DIR="$HOME/models/hf/${MODEL_ID##*/}"
   fi
 fi
-# dakeldani/qwen4-35b-a3b-filibustero-cyber-red packages serving weights
-# under an fp8/ subfolder instead of the snapshot root.
-if [[ -n "$SNAPSHOT_DIR" && ! -f "$SNAPSHOT_DIR/config.json" && -f "$SNAPSHOT_DIR/fp8/config.json" ]]; then
-  SNAPSHOT_DIR="$SNAPSHOT_DIR/fp8"
-fi
 if [[ -z "$SNAPSHOT_DIR" || ! -f "$SNAPSHOT_DIR/config.json" ]]; then
   if (( DRY )); then
     die "Model $MODEL_ID not found in $HF_CACHE or $HOME/models/hf/${MODEL_ID##*/}. Run: hf download $MODEL_ID (or set MODEL_DIR=/path/to/model)"
@@ -122,9 +117,6 @@ if [[ -z "$SNAPSHOT_DIR" || ! -f "$SNAPSHOT_DIR/config.json" ]]; then
   MODEL_CACHE_DIR="$HF_CACHE/hub/models--${MODEL_ID//\//--}"
   if [[ -d "$MODEL_CACHE_DIR/snapshots" ]]; then
     SNAPSHOT_DIR="$(find "$MODEL_CACHE_DIR/snapshots" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-  fi
-  if [[ -n "$SNAPSHOT_DIR" && ! -f "$SNAPSHOT_DIR/config.json" && -f "$SNAPSHOT_DIR/fp8/config.json" ]]; then
-    SNAPSHOT_DIR="$SNAPSHOT_DIR/fp8"
   fi
 fi
 [[ -n "$SNAPSHOT_DIR" && -f "$SNAPSHOT_DIR/config.json" ]] || die "Model $MODEL_ID not found in $HF_CACHE or $HOME/models/hf/${MODEL_ID##*/}. Run: hf download $MODEL_ID (or set MODEL_DIR=/path/to/model)"
@@ -137,7 +129,7 @@ else
   EXTRA_MOUNTS+=(-v "$SNAPSHOT_DIR:/model:ro")
   CONTAINER_MODEL_PATH="/model"
 fi
-# If checkpoint lacks tokenizer.json or chat_template.jinja (filibustero cyber-red is tiktoken-only), copy from Qwen4's tokenizer-compat/.
+# If checkpoint lacks tokenizer.json or chat_template.jinja, fall back to tokenizer-compat/ or Qwen4's tokenizer.
 if [[ ! -f "$SNAPSHOT_DIR/tokenizer.json" ]]; then
   FALLBACK_TOK=""
   if [[ -f "$SNAPSHOT_DIR/tokenizer-compat/tokenizer.json" ]]; then
