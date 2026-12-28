@@ -109,8 +109,8 @@ else
     SNAPSHOT_DIR="$HOME/models/hf/${MODEL_ID##*/}"
   fi
 fi
-# Some repos (e.g. dakeldani/qwen4-35b-a3b-filibustero-cyber-red) package serving
-# weights under an fp8/ subfolder instead of the snapshot root.
+# dakeldani/qwen4-35b-a3b-filibustero-cyber-red packages serving weights
+# under an fp8/ subfolder instead of the snapshot root.
 if [[ -n "$SNAPSHOT_DIR" && ! -f "$SNAPSHOT_DIR/config.json" && -f "$SNAPSHOT_DIR/fp8/config.json" ]]; then
   SNAPSHOT_DIR="$SNAPSHOT_DIR/fp8"
 fi
@@ -137,7 +137,7 @@ else
   EXTRA_MOUNTS+=(-v "$SNAPSHOT_DIR:/model:ro")
   CONTAINER_MODEL_PATH="/model"
 fi
-# If checkpoint lacks tokenizer.json or chat_template.jinja (e.g. tiktoken-only Qwen4/Cyber-Frost), copy from Qwen4's tokenizer-compat/.
+# If checkpoint lacks tokenizer.json or chat_template.jinja (filibustero cyber-red is tiktoken-only), copy from Qwen4's tokenizer-compat/.
 if [[ ! -f "$SNAPSHOT_DIR/tokenizer.json" ]]; then
   FALLBACK_TOK=""
   if [[ -f "$SNAPSHOT_DIR/tokenizer-compat/tokenizer.json" ]]; then

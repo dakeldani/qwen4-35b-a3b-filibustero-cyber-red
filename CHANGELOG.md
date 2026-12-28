@@ -1,5 +1,26 @@
 # Changelog — qwen4-filibusterismo (bab)
 
+## 2026-12-27 — filibustero cyber-red is the only lane; CYBER plumbing removed
+
+- `scripts/config.sh`: deleted the `CYBER` switch and the `MODEL_PRECISION` fp8/bf16
+  stock-Qwen paths. `MODEL_ID`/`SERVED_NAME` are unconditionally
+  `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` /
+  `Qwen4-35B-A3B-filibustero-CYBER-RED`. Plain `./start.sh` now boots cyber-red.
+- `scripts/banner.sh`, `.env.example`, `start.sh` comments: `CYBER`/`MODEL_PRECISION`
+  references removed; `.env.example` aligned with `config.sh` defaults
+  (`CONTEXT=1048576`, `THINKING_BUDGET=0`, `THINKING_RESERVE=0`).
+- README rewritten around filibustero cyber-red (model-card wording: red-team
+  cybersecurity post-training, refusal-reduced cyber SFT repair, acceptable use
+  and limitations). Performance/quality numbers replaced with the latest
+  SparkDash runs on bab: decode `f5f7ff0c` + prefill `04ec14a9` (2026-12-27
+  15:55 UTC) and quality-bench `d2594436` (19:03→20:25 UTC, overall 92.3%).
+  Banner vendored to `.github/filibustero-cyber-red-banner.png` and referenced
+  relatively — the HF `resolve` URL 401s unauthenticated (gated repo).
+- Attribution kept: original recipe by MiaAI-Lab
+  (https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark), Recipe v1.1.
+- Verification: `bash -n` clean; `DRY_RUN=1` only (no live boot). Downstream
+  profiles in polgas-local dropped `CYBER=1` from their start/stop commands.
+
 ## 2026-12-27 — Upstream PRs #18, #12, #10, #24 applied (tool-loop fix 0f9c49b kept)
 
 Applied on branch `qwen4-filibusterismo` (base `0f9c49b`, fork `dakeldani/Qwen4-35B-FP8-DGX-Spark`),

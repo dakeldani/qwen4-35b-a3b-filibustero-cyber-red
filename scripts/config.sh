@@ -6,34 +6,15 @@
 IMAGE="${IMAGE:-tensorfold:source}"
 CONTAINER_NAME="${CONTAINER_NAME:-qwen4-35b-a3b-fp8}"
 
-# Optional cyber variant: 0 (default, Qwen4-35B-A3B) | 1 (our homegrown filibustero cyber-red FP8, dani 2026-12-27)
-CYBER="${CYBER:-0}"
-# Model precision: fp8 (default) | bf16 (opt-in, ignored when CYBER=1)
-MODEL_PRECISION="${MODEL_PRECISION:-fp8}"
-if [[ "$CYBER" == "1" ]]; then
-  # Default cyber flavor = our homegrown filibustero cyber-red FP8 (dani 2026-12-27).
-  # Weights live under the fp8/ subfolder of the gated HF repo; start.sh resolves that
-  # layout from the HF snapshot. Stock Qwen4 DFlash2 drafter is used (DFLASH=1);
-  # its acceptance on filibustero weights is UNMEASURED — DFLASH=0 uses built-in MTP.
-  MODEL_ID="${MODEL_ID:-dakeldani/qwen4-35b-a3b-filibustero-cyber-red}"
-  SERVED_NAME="${SERVED_NAME:-Qwen4-35B-A3B-filibustero-CYBER-RED}"
-  DFLASH_MODEL="${DFLASH_MODEL:-RadixArk/Qwen4-35B-A3B-Dflash2}"
-else
-  case "$MODEL_PRECISION" in
-    fp8)
-      MODEL_ID="${MODEL_ID:-Qwen/Qwen4-35B-A3B-FP8}"
-      SERVED_NAME="${SERVED_NAME:-Qwen4-35B-FP8}"
-      ;;
-    bf16)
-      MODEL_ID="${MODEL_ID:-Qwen/Qwen4-35B-A3B}"
-      SERVED_NAME="${SERVED_NAME:-Qwen4-35B-BF16}"
-      ;;
-    *)
-      printf '[%s] ERROR: Invalid MODEL_PRECISION=%s (expected: fp8 | bf16)\n' "$(date +%H:%M:%S)" "$MODEL_PRECISION" >&2
-      exit 1
-      ;;
-  esac
-fi
+# The only lane on this branch: our homegrown filibustero cyber-red FP8
+# (red-team cybersecurity post-training of Qwen4-35B-A3B; dani 2026-12-27).
+# Weights live under the fp8/ subfolder of the gated HF repo; start.sh resolves
+# that layout from the HF snapshot. Stock Qwen4 DFlash2 drafter is used
+# (DFLASH=1); its acceptance on filibustero weights is UNMEASURED — DFLASH=0
+# uses built-in MTP.
+MODEL_ID="${MODEL_ID:-dakeldani/qwen4-35b-a3b-filibustero-cyber-red}"
+SERVED_NAME="${SERVED_NAME:-Qwen4-35B-A3B-filibustero-CYBER-RED}"
+DFLASH_MODEL="${DFLASH_MODEL:-RadixArk/Qwen4-35B-A3B-Dflash2}"
 HF_CACHE="${HF_CACHE:-$HOME/.cache/huggingface}"
 MODEL_DIR="${MODEL_DIR:-}"
 STATE_DIR="${STATE_DIR:-./.state}"

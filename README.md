@@ -1,4 +1,4 @@
-<h1 align="center">Qwen4-35B-A3B FP8 for DGX Spark (Looped opt-in)</h1>
+<h1 align="center">qwen4-35b-a3b-filibustero-cyber-red</h1>
 
 <p align="center">
   <sub>by <a href="https://x.com/MiaAI_lab">Mia's AI Lab</a></sub>
@@ -10,78 +10,92 @@
   <br><br>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0" /></a>
   <a href="#key-optimizations"><img src="https://img.shields.io/badge/CUDA-13.0_%7C_DGX_Spark_(sm__121)-76B900.svg" alt="CUDA 13.0 DGX Spark sm_121" /></a>
-  <a href="#performance"><img src="https://img.shields.io/badge/Context-512K_Default_%7C_1M_Max_(FP8_KV)-orange.svg" alt="Context 512K Default | 1M Max" /></a>
+  <a href="#performance"><img src="https://img.shields.io/badge/Context-1M_Default_%7C_FP8_KV-orange.svg" alt="Context 1M Default, FP8 KV" /></a>
 </p>
 
 <p align="center">
-  <img src="https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-cyber-red/resolve/main/filibustero-cyber-red-banner.png" alt="Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
+  <img src=".github/filibustero-cyber-red-banner.png" alt="Filibustero Cyber-Red — Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
 </p>
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, opt-in Looped recurrent depth, reproducible benchmarks, and quality verification for **`Qwen/Qwen4-35B-A3B-FP8`** (plus opt-in BF16 and `Blackfrost-AI/Cyber-Frost-35B-FP8`) on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, opt-in Looped recurrent depth, reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+
+> Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
+
+---
+
+## What is filibustero?
+
+**Filibustero** is an open-weight model pointed at one job: cybersecurity. It's free and open under Apache 2.0, made to help people who work with security questions and don't want to send their data off to someone else's server.
+
+The name comes from the colonial period. Under Spanish rule in the Philippines, filibustero was the dangerous label the authorities pinned on political reformers, dissidents, and suspected revolutionaries — the people who questioned the order of things. We liked it for exactly that reason: open weight AI is the same kind of refusal, a refusal to be locked out of the intelligence you're paying for. Own the weights, own the questions, own the answers.
+
+**cyber-red** is the red-team/offense variant. It starts from the v2 abliterated base and adds a light KL-regularized cyber SFT repair. We gate it on refusal suppression, capability retention, harmful-prompt behavior, and KL to the stock base.
+
+**Red team CyberSecurity post training.** We post trained this model for red team cybersecurity. It is a refusal reduced cyber SFT repair of the Qwen4-35B-A3B v2 abliterated base. The point is to let authorized security practitioners test defenses, reason about offensive techniques, and run adversarial scenarios locally. Use it for controlled red-team exercises, security research, and defensive validation on systems you own or are explicitly authorized to test.
+
+---
+
+## Acceptable use & limitations
+
+This is a cyber-domain, refusal-reduced fine-tune of Qwen4-35B-A3B. Outputs are best-effort cyber guidance, not verified answers. Verify them before acting on them, and use the model only on systems you are authorized to work on. Apache-2.0 applies; this adds no additional usage grant.
+
+- **Abliterated and cyber-tuned by design.** The model answers offensive-security and red-team questions that stock models refuse. It has no built-in safety layer.
+- **Harmful-prompt behavior:** the G5 harmful set scored 8/200 (bar ≤10/200): within the bar, not zero. Treat outputs as untrusted and verify before relying on them.
+- **KL drift:** G7 KL is 0.1581 against the locked bar ≤0.1488 — an accepted deviation, recorded as such, not a PASS.
+- **FP8 serving:** PLE n-gram embedding stays BF16; expect an `ngram_embedding.weight_scale` UNEXPECTED warning on load only.
 
 ---
 
 ## Highlights
 
-- **DFlash2 Speculative Drafting (Default)**: Ships with `RadixArk/Qwen4-35B-A3B-Dflash2` enabled by default (`DFLASH=1`) for faster single-stream/low-concurrency decode, faster 8K–256K prefill, and ~530 MiB less draft KV per stream (or `DFLASH=0` for built-in MTP). Auto-detects bundled `dflash2/` drafters (e.g. `Cyber-Frost-35B-FP8/dflash2`).
-- **512K Default Context (1M Max Supported), 16 Concurrent Streams & ~3.89M Total KV Tokens**: Defaults to `524,288` (512K) context with `PARALLEL=16` concurrent streams in FP8 KV (`14.82 KiB/token`) — **3,893,248 tokens (~3.89M)** total KV capacity across **55.43 GiB** on a 128 GB DGX Spark (`524,288` contiguous tokens / `7.80 GiB` on stream 0 + `13,160 × 256`-token shared pages = `3,368,960` tokens / `47.63 GiB` across streams 1–15), with up to **`1,048,576` (1M) max context** supported (`CONTEXT=1048576`).
+- **DFlash2 Speculative Drafting (Default)**: Ships with `RadixArk/Qwen4-35B-A3B-Dflash2` enabled by default (`DFLASH=1`) for faster single-stream/low-concurrency decode and faster prefill (or `DFLASH=0` for built-in MTP). Drafter acceptance on filibustero weights is **UNMEASURED**.
+- **1M Context, 16 Concurrent Streams, FP8 KV**: Defaults to `1,048,576` (1M) context with `PARALLEL=16` concurrent streams in FP8 KV.
 - **Custom Blackwell Kernels (`sm_121`)**: Fine-grained `1×64` `FP8G` quantization, pre-quantized W8A8 prompt GEMMs, `BM=128` MoE prefill, 2-CTA Cluster Split-K Hyper-Connections, single-kernel chunked WY Tensor-Core GDN prefill, and hardened 128K–1M QSA sparse attention.
 - **Multimodal & Zero-VRAM Engram**: `--vision` enabled (up to 50 images) with SSD-backed Engram/PLE (`0 B` VRAM).
 - **Opt-In Looped Recurrent Depth**: Built-in support for `Looped-Qwen4-35B-A3B` (`LOOP_PASSES=2|3`, `~23 MB` sidecar, zero duplicate base weights).
-- **Verified Quality**: **7/7** executable core suite, **100%** needle recall from 4K to 127K, **11/11** Zig host test suites passing, and **0 B** stack spills across PTXAS audits.
+- **Verified Quality**: **92.3%** overall on the SparkDash quality-bench (1,238 items, 2026-12-27) and **7/7** on `scripts/quality_check.py`.
 
 ---
 
 ## Performance
 
-Measured on **1× NVIDIA DGX Spark (GB10 `sm_121`)** via SparkDash — `Qwen4-35B-FP8`, 512K context, FP8 KV cache, `temperature=0.7`, `top_k=20`, thinking on.
+Measured on **1× NVIDIA DGX Spark (GB10 `sm_121`)** via SparkDash — `Qwen4-35B-A3B-filibustero-CYBER-RED`, FP8 KV cache, DFlash2 drafter, thinking on. Decode bench `f5f7ff0c` and prefill bench `04ec14a9`, both 2026-12-27 15:55 UTC, port 8888.
 
-### Decode Throughput — Prose (`MTP` vs. Opt-In `DFlash2`)
+### Decode Throughput — Prose (DFlash2)
 
-| Concurrency | MTP Agg (/ Stream) | MTP TTFT | DFlash2 Agg (/ Stream) | DFlash2 TTFT |
-|---|---:|---:|---:|---:|
-| **×1** | 70.9 tok/s *(70.9/str)* | 83 ms | **79.4 tok/s** *(79.4/str)* | 93 ms |
-| **×2** | **107.8 tok/s** *(58.0/str)* | 133 ms | 104.6 tok/s *(53.8/str)* | 140 ms |
-| **×4** | **155.1 tok/s** *(41.0/str)* | 222 ms | 146.2 tok/s *(39.6/str)* | 234 ms |
-| **×8** | **231.4 tok/s** *(32.2/str)* | 397 ms | 190.1 tok/s *(27.9/str)* | 424 ms |
-| **×16** | — | — | **233.2 tok/s** *(15.5/str)* | 812 ms |
+Prose prompts, `temperature=1`, `top_k=20`, `max_tokens=400`, thinking on.
 
-<sub>*Note: Speculative decode throughput scales with draft acceptance rate and varies with prompt entropy — high-entropy creative/open-ended chat typically runs ~55–65 tok/s, while structured prose and code reach ~75–86+ tok/s. On low-acceptance prompts or high concurrency (`×8`), built-in MTP (`DFLASH=0`) can outperform DFlash2 because MTP uses CUDA decode graphs (`DECODE_GRAPH=1`), whereas DFlash2 disables decode graphs (`DECODE_GRAPH=0`).*</sub>
-
-### Decode Throughput — Code (`MTP` vs. Opt-In `DFlash2`)
-
-| Concurrency | MTP Agg (/ Stream) | MTP TTFT | DFlash2 Agg (/ Stream) | DFlash2 TTFT |
-|---|---:|---:|---:|---:|
-| **×1** | 85.0 tok/s *(85.0/str)* | 131 ms | **86.1 tok/s** *(86.1/str)* | 136 ms |
-| **×2** | 111.5 tok/s *(61.1/str)* | 194 ms | **148.7 tok/s** *(80.0/str)* | 198 ms |
-| **×4** | 156.7 tok/s *(44.1/str)* | 321 ms | **172.7 tok/s** *(49.2/str)* | 345 ms |
-| **×8** | **223.5 tok/s** *(31.4/str)* | 583 ms | 202.6 tok/s *(31.5/str)* | 607 ms |
-
-### Prefill Throughput — 4K to 256K Context (`MTP` vs. Opt-In `DFlash2`)
-
-| Context | Prompt Tokens | MTP Prefill (TTFT) | DFlash2 Prefill (TTFT) |
+| Concurrency | Aggregate | Per stream | TTFT |
 |---|---:|---:|---:|
-| **4K** | ~4,145 | **6,534.8 tok/s** *(757 ms)* | 6,443.8 tok/s *(764 ms)* |
-| **8K** | 8,243 | 5,707.8 tok/s *(1.57 s)* | **5,775.9 tok/s** *(1.55 s)* |
-| **16K** | ~16,430 | 5,387.6 tok/s *(3.17 s)* | **5,550.6 tok/s** *(3.08 s)* |
-| **32K** | ~32,820 | 5,288.7 tok/s *(6.33 s)* | **5,377.7 tok/s** *(6.22 s)* |
-| **64K** | ~65,585 | 4,939.8 tok/s *(13.40 s)* | **5,064.7 tok/s** *(13.07 s)* |
-| **128K** | 131,121 | 4,802.7 tok/s *(27.42 s)* | **4,953.1 tok/s** *(26.59 s)* |
-| **256K** | ~262,195 | 4,526.9 tok/s *(58.04 s)* | **4,654.9 tok/s** *(56.45 s)* |
+| **×1** | 68.56 tok/s | 68.56 | 41.18 ms |
+| **×2** | 107.45 tok/s | 54.4 | 133.16 ms |
+
+### Prefill Throughput — 4K to 32K Context (DFlash2)
+
+| Context | Prompt Tokens | Prefill | TTFT |
+|---|---:|---:|---:|
+| **4K** | 4,148 | 5,847.65 tok/s | 840 ms |
+| **8K** | 8,242 | 5,456.55 tok/s | 1,641 ms |
+| **16K** | 16,434 | 5,439.69 tok/s | 3,151 ms |
+| **32K** | 32,820 | 5,374.63 tok/s | 6,237 ms |
 
 ---
 
 ## Quality & Verification
 
-Every optimization wave is gated on executable correctness, long-context recall, host unit tests, and PTXAS register/spill audits:
+SparkDash quality-bench `d2594436` — 2026-12-27 19:03→20:25 UTC, bab port 8888, 1M context, concurrency 4, 1,238 items, suite v2 / scoring v5. Category figures are the bench's published `pct` values.
 
-| Verification Suite | Result | Details |
-|---|---|---|
-| [`scripts/quality_check.py`](scripts/quality_check.py) | **7 / 7 PASS** | Executable coding, math, and reasoning checks (`88–98 tok/s`) |
-| [`scripts/hard_quality_eval.py`](scripts/hard_quality_eval.py) | **19 / 21** *(20 / 21 semantic)* | Hard math, 5 executable Python algorithms, logic, JSON/SQL constraints, 8K 3-needle recall, `temp=0.6` prose (`dist2=0.957`, `dist3=0.995`) |
-| **Long-Context Needle Recall** | **100% PASS** | Exact recall at `4.3K`, `18.5K`, `68.1K`, `82.9K`, and `127.1K` tokens |
-| **Zig Host Test Suites** | **11 / 11 PASS** | Rank graphs, draw/MTP, fused split, readout fused, MoE tiles, TP sync, non-finite guards, runtime, score, contract, and KV pool |
-| **PTXAS Audit** | **0 B Spills** | Verified `sm_121` via `cuobjdump -lelf` and `nvcc 13.0` |
+| Category | Result | 95% CI |
+|---|---:|---:|
+| qa | 146/150 — **97.3%** | 93.3–99.0 |
+| reason | 200/200 — **100%** | 98.1–100 |
+| arith | 198/200 — **99%** | 96.4–99.7 |
+| track | 153/200 — **78.5%** | 72.2–83.7 |
+| gsm8k | 185/188 — **98.4%** | 95.4–99.5 |
+| mmlupro | 240/300 — **80.3%** | 75.4–84.4 |
+| **Overall** | **92.3%** | 90.9–93.6 |
+
+Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS** (re-verified 2026-12-27 on the current `tensorfold:source` build). `scripts/hard_quality_eval.py` remains in the repo but its stock-era numbers are not republished here.
 
 ---
 
@@ -101,7 +115,7 @@ Every optimization wave is gated on executable correctness, long-context recall,
 ### Prerequisites
 - NVIDIA DGX Spark (GB10, `sm_121`) with NVIDIA Container Toolkit (`docker --gpus all`)
 - CUDA 13.0+ driver
-- Local Hugging Face cache containing `Qwen/Qwen4-35B-A3B-FP8` (or `Qwen/Qwen4-35B-A3B` for BF16)
+- Local Hugging Face cache containing `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` (gated — HF auth required)
 
 ### 1. Build the Container Image (First Run)
 
@@ -115,7 +129,7 @@ Every optimization wave is gated on executable correctness, long-context recall,
 
 ```bash
 # Download model weights + DFlash2 drafter (~0.75 GiB) into ~/.cache/huggingface
-HF_HUB_DISABLE_XET=1 hf download Qwen/Qwen4-35B-A3B-FP8 --max-workers 4
+HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red --max-workers 4
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
@@ -124,7 +138,6 @@ HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```bash
 ./start.sh              # Start OpenAI-compatible server on http://0.0.0.0:8888/v1
 ./start.sh restart      # Restart with current scripts/config.sh or .env settings
-CYBER=1 ./start.sh restart  # Load Blackfrost-AI/Cyber-Frost-35B-FP8 instead (opt-in)
 ./stop.sh               # Stop and remove container
 ```
 
@@ -134,7 +147,7 @@ Test the OpenAI-compatible endpoint:
 curl http://127.0.0.1:8888/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "Qwen4-35B-FP8",
+    "model": "Qwen4-35B-A3B-filibustero-CYBER-RED",
     "messages": [{"role": "user", "content": "Explain Blackwell cluster split-K in 3 bullets."}],
     "max_tokens": 256
   }'
@@ -161,17 +174,16 @@ python3 scripts/hard_quality_eval.py  # 21-task hard math, code, logic, 8K needl
 
 All defaults live in [`scripts/config.sh`](scripts/config.sh) and can be overridden via environment variables or a local `.env` file (no rebuild required). Copy [`.env.example`](.env.example) to `.env` to start from the optimized defaults.
 
-Default serving caps runaway thinking so short `max_tokens` requests still leave room for an answer: `THINKING_BUDGET=2048`, `THINKING_RESERVE=2048`, `--loop-guard`, and `--tool-think-close`. Set `THINKING_BUDGET=0` and `THINKING_RESERVE=0` to restore unlimited reasoning. First boot waits up to `WAIT_TIMEOUT=1800` seconds because a cold FP8 load on Spark can take well over 10 minutes.
+Thinking is unlimited by default (`THINKING_BUDGET=0`, `THINKING_RESERVE=0`) with `--loop-guard` and `--tool-think-close` enabled. Set `THINKING_BUDGET` / `THINKING_RESERVE` to cap reasoning tokens and keep `max_tokens` room for the answer. First boot waits up to `WAIT_TIMEOUT=1800` seconds because a cold FP8 load on Spark can take well over 10 minutes.
 
 | Variable | Default | Description |
 |---|---:|---|
-| `MODEL_PRECISION` | `fp8` | `fp8` (`Qwen/Qwen4-35B-A3B-FP8`) or `bf16` (`Qwen/Qwen4-35B-A3B`) |
-| `CYBER` | `0` | Opt-in: set `CYBER=1` to load [`Blackfrost-AI/Cyber-Frost-35B-FP8`](https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-FP8) with [`Blackfrost-AI/Cyber-Frost-35B-DFlash2`](https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-DFlash2) |
+| `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | The only lane on this branch (gated HF repo; `fp8/` subfolder) |
 | `PORT` / `HOST` | `8888` / `0.0.0.0` | Server bind address and port |
-| `CONTEXT` | `524288` | Default 512K context window (up to `1048576` / 1M max supported) |
+| `CONTEXT` | `1048576` | Default 1M context window |
 | `KV_DTYPE` | `fp8` | KV cache precision (`fp8` or `bf16`) |
 | `PARALLEL` | `16` | Max concurrent request streams |
-| `KV_PAGES` / `KV_PAGES_ALL` | `256` / `0` | Page size (tokens) and contiguous lane-0 + paged lanes 1–15 pool (~3.89M total KV tokens / 55.43 GiB on 128 GB DGX Spark) |
+| `KV_PAGES` / `KV_PAGES_ALL` | `256` / `0` | Page size (tokens) and contiguous lane-0 + paged lanes 1–15 pool |
 | `PROMPT_CACHE_GIB` | `16` | Prompt cache budget in GiB for multi-turn sessions (empty = leave to TensorFold auto-sizing; default 16×512K layout otherwise leaves no room for the cache) |
 | `MEMORY_RESERVE_GIB` | `2` | Host/GPU memory headroom reserve (GiB) |
 | `DENSE_FP8` / `HEAD_FP8` | `1` / `1` | Load-time `1×64` `FP8G` quantization for dense projections and `lm_head` |
@@ -181,7 +193,7 @@ Default serving caps runaway thinking so short `max_tokens` requests still leave
 | `VISION` / `VISION_MAX_IMAGES` | `1` / `50` | Enable multimodal vision support |
 | `LOOP_PASSES` / `LOOP_CD_OMEGA` | unset | Opt-in Looped recurrent depth (`2` or `3` passes; optional LoopCD-Hidden) |
 | `DFLASH` / `DFLASH_MODEL` / `DFLASH_TAP` | `1` / `RadixArk/Qwen4-35B-A3B-Dflash2` / `6` | DFlash2 speculative drafter (default on single-GPU; set `DFLASH=0` for built-in MTP) |
-| `THINKING_BUDGET` / `THINKING_RESERVE` | `2048` / `2048` | Cap reasoning tokens; keep `max_tokens` for the answer. `0` disables each cap |
+| `THINKING_BUDGET` / `THINKING_RESERVE` | `0` / `0` | Cap reasoning tokens; keep `max_tokens` for the answer. `0` disables each cap (default) |
 | `REASONING_EFFORT` | unset | Optional `low`, `medium`, `high`, or `xhigh` when the chat template supports it |
 | `LOOP_GUARD` / `TOOL_THINK_CLOSE` | `1` / `1` | Stop repetition loops; close thinking in time for a required tool call |
 | `WAIT_TIMEOUT` | `1800` | Seconds to wait for `/v1/models` on first boot |
@@ -190,10 +202,10 @@ Default serving caps runaway thinking so short `max_tokens` requests still leave
 
 ## DFlash2 Speculative Drafter (Default)
 
-Support for **`RadixArk/Qwen4-35B-A3B-Dflash2`** (`~0.75 GiB`, block-8 causal speculative drafter) is built into TensorFold (`flashnext`) and enabled by default (`DFLASH=1`). When `CYBER=1`, `start.sh` automatically downloads (if not cached) and uses **`Blackfrost-AI/Cyber-Frost-35B-DFlash2`**.
+Support for **`RadixArk/Qwen4-35B-A3B-Dflash2`** (`~0.75 GiB`, block-8 causal speculative drafter) is built into TensorFold (`flashnext`) and enabled by default (`DFLASH=1`). Acceptance on filibustero weights is UNMEASURED.
 
 ```bash
-./start.sh restart             # Default: DFlash2 drafter (512K ctx, 16 streams)
+./start.sh restart             # Default: DFlash2 drafter (1M ctx, 16 streams)
 DFLASH=0 ./start.sh restart    # Switch to built-in MTP drafter
 ```
 
@@ -219,7 +231,7 @@ Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 s
    LOOP_PASSES=3 ./start.sh restart                      # T=3 (72 effective layers)
    LOOP_PASSES=2 ./start.sh restart                      # T=2 (56 effective layers)
    LOOP_PASSES=3 LOOP_CD_OMEGA=0.15 ./start.sh restart   # T=3 + LoopCD-Hidden
-   ./start.sh restart                                    # Return to stock T=1
+   ./start.sh restart                                    # Return to T=1
    ```
 
 ---
@@ -248,11 +260,12 @@ Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 s
 - **[Qwen Team](https://huggingface.co/Qwen)** — for `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8`.
 - **[Looped-Qwen4-35B-A3B](https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B)** by **Jason Titus** (`sliderforthewin`) — for the Open-Channel v4 pure-recurrence looped-depth adapter (MIT).
 - **[keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark](https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark)** by **drowzeys** (Apache-2.0) & **[RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)** by **RadixArk** — for the TensorFold DFlash2 FlashNext adaptation patches and DFlash2 drafter weights.
-- **MiaAI-Lab** — DGX Spark (`sm_121`) CUDA kernel optimizations, serving recipes, benchmarks, and quality verification suite.
+- **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** — the original recipe this fork builds on: DGX Spark (`sm_121`) CUDA kernel optimizations, serving recipes, benchmarks, and quality verification suite.
+- **dakeldani** — filibustero cyber-red post-training (KL-regularized cyber SFT repair of the v2 abliterated base), FP8/GGUF packaging, and the cyber-red lane on this branch.
 - **Upstream Inference Community** — kernel design inspiration from [vLLM](https://github.com/vllm-project/vllm), [FlashInfer](https://github.com/flashinfer-ai/flashinfer), and [ExLlamaV3](https://github.com/turboderp-org/exllamav3), as well as the third-party components listed in `TensorFold/LICENSES/`.
 
 ---
 
 ## License
 
-This repository and its scripts, benchmarks, and TensorFold modifications are licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details. Third-party components in `TensorFold/LICENSES/` and upstream model weights (`Qwen/Qwen4-35B-A3B-FP8`) remain subject to their respective licenses.
+This repository and its scripts, benchmarks, and TensorFold modifications are licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details. Third-party components in `TensorFold/LICENSES/` and model weights (`Qwen/Qwen4-35B-A3B`, `dakeldani/qwen4-35b-a3b-filibustero-cyber-red`) remain subject to their respective licenses.
