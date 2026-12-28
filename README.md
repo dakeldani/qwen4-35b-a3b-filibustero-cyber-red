@@ -83,7 +83,7 @@ Prose prompts, `temperature=1`, `top_k=20`, `max_tokens=400`, thinking on.
 
 ## Quality & Verification
 
-SparkDash quality-bench `d2594436` — 2026-12-27 19:03→20:25 UTC, bab port 8888, 1M context, concurrency 4, 1,238 items, suite v2 / scoring v5. Category figures are the bench's published `pct` values.
+SparkDash quality-bench — 2026-12-27 19:03→20:25 UTC, 1M context, concurrency 4, 1,238 items, suite v2 / scoring v5. Category figures are the bench's published `pct` values.
 
 | Category | Result | 95% CI |
 |---|---:|---:|
@@ -95,7 +95,7 @@ SparkDash quality-bench `d2594436` — 2026-12-27 19:03→20:25 UTC, bab port 88
 | mmlupro | 240/300 — **80.3%** | 75.4–84.4 |
 | **Overall** | **92.3%** | 90.9–93.6 |
 
-Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS** (re-verified 2026-12-27 on the current `tensorfold:source` build). `scripts/hard_quality_eval.py` remains in the repo but its stock-era numbers are not republished here.
+Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS**. `scripts/hard_quality_eval.py` remains in the repo but its stock-era numbers are not republished here.
 
 ---
 
