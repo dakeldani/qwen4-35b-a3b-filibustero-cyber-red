@@ -1,5 +1,29 @@
 # Changelog — qwen4-filibusterismo
 
+## v1.0.3 - 2026-12-29 — looped recurrent depth is opt-in; default back to T=1
+
+Branch `feature/loop-passes-1-only` (base `f380d0a`, v1.0.2).
+
+- `scripts/config.sh`: `LOOP_PASSES` defaults to `1` (stock 40-layer T=1, no
+  loop env passed). Set `LOOP_PASSES=2` or `3` to opt in to looped recurrent
+  depth (56 / 72 effective layers). The v2.2 sidecar adapters are only needed
+  when opting in.
+- `.env.example`: `LOOP_PASSES=1` aligned with `config.sh`.
+- `README.md`: version header bumped to v1.0.3; looped recurrent depth
+  documented as opt-in throughout (intro, highlights, config table, Quick
+  Start step 3, Looped section and launch examples).
+- `AGENTS.md`: defaults table, preflight dry-run expectations, and the sidecar
+  adapter section aligned with the T=1 default.
+- Verification: `bash -n` clean on the recipe scripts; `DRY_RUN=1 ./start.sh`
+  (default) prints no `TF_FLASHNEXT_LOOP_*` env; `LOOP_PASSES=3 DRY_RUN=1
+  ./start.sh` prints `TF_FLASHNEXT_LOOP_DIR=…/default_t3` and
+  `TF_FLASHNEXT_LOOP_PASSES=3`; `LOOP_PASSES=3` live boot loads
+  `default_t3 (T=3, core=L12..27, rank=128)`. Tool-loop probe batteries at
+  T=1 and T=3 (direct API + gateway, temps 0.0–1.0, thinking on/off, held
+  `tool_choice=required`, garbage/partial tool results, efforts low/xhigh/none)
+  terminate except an explicit "retry until success" prompt against an
+  always-failing tool, which loops at both settings.
+
 ## v1.0.2 - 2026-12-28 — MODEL_ID points to the dedicated cyber-red FP8 repo
 
 - `scripts/config.sh`: `MODEL_ID` defaults to

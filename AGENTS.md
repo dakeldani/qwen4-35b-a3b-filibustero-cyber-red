@@ -4,7 +4,7 @@ Top-to-bottom setup for agents working with this recipe on an NVIDIA DGX Spark
 (GB10, `sm_121`). Run every command from the recipe root
 (`~/.runners/qwen4-35b-a3b-filibustero-cyber-red` on bab). The recipe serves
 `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` via TensorFold (`flashnext`)
-with DFlash2 drafting and looped recurrent depth enabled by default at `T=3`.
+with DFlash2 drafting; looped recurrent depth is opt-in (`LOOP_PASSES=3`, `T=3`) and defaults to stock `T=1`.
 
 ## 1. Prerequisites
 
@@ -50,10 +50,10 @@ HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 
 The FP8 repo keeps `config.json` and serving weights at the repository root.
 
-## 4. Download Pinned Looped Sidecar Adapters (Required)
+## 4. Download Pinned Looped Sidecar Adapters (Opt-in)
 
-`LOOP_PASSES=3` is the default, so the v2.2 sidecar adapters must be present
-before first boot. Pin to `sliderforthewin/Looped-Qwen4-35B-A3B` commit
+`LOOP_PASSES=3` is opt-in; when opting in, the v2.2 sidecar adapters must be
+present before first boot. Pin to `sliderforthewin/Looped-Qwen4-35B-A3B` commit
 `1574631bdf25566d969a65292cc41234da4228c8` (v2.2; the HF repo has no tags):
 
 ```bash
@@ -88,7 +88,7 @@ Defaults live in `scripts/config.sh`; override via environment or a local `.env`
 | `MODEL_ID` / `SERVED_NAME` | `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` / `Qwen4-35B-A3B-filibustero-CYBER-RED` | Gated FP8 repo; serving weights at root |
 | `HOST` / `PORT` | `0.0.0.0` / `8888` | OpenAI-compatible endpoint |
 | `CONTEXT` / `PARALLEL` / `KV_DTYPE` | `1048576` / `16` / `fp8` | 1M ctx, 16 streams |
-| `LOOP_PASSES` | `3` | T=3 (72 effective layers); set `1` for stock T=1 |
+| `LOOP_PASSES` | `1` | Stock T=1 (40 layers); opt in with `3` (T=3, 72 effective layers) |
 | `LOOP_CD_OMEGA` / `LOOP_DIR` | unset | Optional LoopCD-Hidden / custom adapter dir |
 | `DFLASH` / `DFLASH_MODEL` | `1` / `RadixArk/Qwen4-35B-A3B-Dflash2` | `DFLASH=0` uses built-in MTP |
 | `THINKING` / `THINKING_BUDGET` / `THINKING_RESERVE` | `1` / `0` / `0` | Unlimited thinking by default |
@@ -102,13 +102,11 @@ bash -n start.sh scripts/config.sh scripts/banner.sh
 DRY_RUN=1 ./start.sh
 ```
 
-Expected in the printed docker command (default):
-`-e TF_FLASHNEXT_LOOP_DIR=/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t3`
-and `-e TF_FLASHNEXT_LOOP_PASSES=3`.
+Expected in the printed docker command (default T=1): no `TF_FLASHNEXT_LOOP_*` env.
 
-Stock T=1 check — must print no `TF_FLASHNEXT_LOOP_*` env:
+Opt-in T=3 check — must print `-e TF_FLASHNEXT_LOOP_DIR=/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/default_t3` and `-e TF_FLASHNEXT_LOOP_PASSES=3`:
 ```bash
-LOOP_PASSES=1 DRY_RUN=1 ./start.sh
+LOOP_PASSES=3 DRY_RUN=1 ./start.sh
 ```
 
 ## 7. Start, Stop, and Query

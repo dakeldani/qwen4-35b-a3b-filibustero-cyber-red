@@ -3,7 +3,7 @@
 <p align="center">
   <sub>by <a href="https://x.com/dakeldani">dakeldani</a></sub>
   <br>
-  <sub><b>Recipe v1.0.2</b> · 2026-12-28</sub>
+  <sub><b>Recipe v1.0.3</b> · 2026-12-29</sub>
   <br><br>
   <a href="https://github.com/sponsors/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Sponsor%20me%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor me on GitHub" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
   <a href="https://x.com/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Follow%20me%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow dakeldani on X" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
@@ -19,7 +19,7 @@
 
 > **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, default Looped recurrent depth (T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, optional Looped recurrent depth (opt-in, T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
 
 > Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
 
@@ -54,7 +54,7 @@ This is a cyber-domain, refusal-reduced fine-tune of Qwen4-35B-A3B. Outputs are 
 - **1M Context, 16 Concurrent Streams, FP8 KV**: Defaults to `1,048,576` (1M) context with `PARALLEL=16` concurrent streams in FP8 KV.
 - **Custom Blackwell Kernels (`sm_121`)**: Fine-grained `1×64` `FP8G` quantization, pre-quantized W8A8 prompt GEMMs, `BM=128` MoE prefill, 2-CTA Cluster Split-K Hyper-Connections, single-kernel chunked WY Tensor-Core GDN prefill, and hardened 128K–1M QSA sparse attention.
 - **Multimodal & Zero-VRAM Engram**: `--vision` enabled (up to 50 images) with SSD-backed Engram/PLE (`0 B` VRAM).
-- **Looped Recurrent Depth (Default T=3)**: Built-in support for `Looped-Qwen4-35B-A3B` (`LOOP_PASSES=3` default, `~23 MB` sidecar, zero duplicate base weights; `LOOP_PASSES=1` returns to stock 40-layer T=1).
+- **Looped Recurrent Depth (Opt-in, T=3)**: Built-in support for `Looped-Qwen4-35B-A3B` (`LOOP_PASSES=3` opts in, `~23 MB` sidecar, zero duplicate base weights; default `LOOP_PASSES=1` is stock 40-layer T=1).
 - **Verified Quality**: **92.3%** overall on the SparkDash quality-bench (1,238 items, 2026-12-27) and **7/7** on `scripts/quality_check.py`.
 
 ---
@@ -135,9 +135,9 @@ HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red-F
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
-### 3. Download Looped Sidecar Adapters (Default T=3)
+### 3. Download Looped Sidecar Adapters (Opt-in, T=3)
 
-`./start.sh` defaults to `LOOP_PASSES=3`; download the pinned v2.2 sidecar adapters before first boot:
+Looped recurrent depth is opt-in (`LOOP_PASSES=3`); download the pinned v2.2 sidecar adapters before first boot with loops enabled:
 
 ```bash
 mkdir -p ~/.cache/huggingface/loop_adapters/Looped-Qwen4-35B-A3B/mlx/{default_t2,default_t3}
@@ -207,7 +207,7 @@ Thinking is unlimited by default (`THINKING_BUDGET=0`, `THINKING_RESERVE=0`) wit
 | `CHUNK` | `4352` | Prefill chunk size (tokens) |
 | `MTP_CONFIDENCE` / `MTP_DRAFTS` / `MTP_DRAFTS_GREEDY` | `-0.35` / `6` / `8` | Multi-token prediction speculative decoding parameters |
 | `VISION` / `VISION_MAX_IMAGES` | `1` / `50` | Enable multimodal vision support |
-| `LOOP_PASSES` / `LOOP_CD_OMEGA` | `3` / unset | Looped recurrent depth (`3` passes default, 72 effective layers; `1` = stock T=1; optional LoopCD-Hidden) |
+| `LOOP_PASSES` / `LOOP_CD_OMEGA` | `1` / unset | Looped recurrent depth (opt-in: `3` passes = T=3, 72 effective layers; default `1` = stock T=1; optional LoopCD-Hidden) |
 | `DFLASH` / `DFLASH_MODEL` / `DFLASH_TAP` | `1` / `RadixArk/Qwen4-35B-A3B-Dflash2` / `6` | DFlash2 speculative drafter (default on single-GPU; set `DFLASH=0` for built-in MTP) |
 | `THINKING_BUDGET` / `THINKING_RESERVE` | `0` / `0` | Cap reasoning tokens; keep `max_tokens` for the answer. `0` disables each cap (default) |
 | `REASONING_EFFORT` | unset | Optional `low`, `medium`, `high`, or `xhigh` when the chat template supports it |
@@ -227,9 +227,9 @@ DFLASH=0 ./start.sh restart    # Switch to built-in MTP drafter
 
 ---
 
-## Looped Recurrent Depth (Default T=3)
+## Looped Recurrent Depth (Opt-in)
 
-Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 sidecar, zero duplicate base weights). Enabled by default at `LOOP_PASSES=3` (`T=3`, 72 effective layers); set `LOOP_PASSES=1` for stock 40-layer execution. The sidecar adapters below must be present before first boot:
+Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 sidecar, zero duplicate base weights). Opt-in via `LOOP_PASSES=3` (`T=3`, 72 effective layers); the default is stock 40-layer `LOOP_PASSES=1` execution. The sidecar adapters below must be present before first boot with loops enabled:
 
 1. **Download sidecar adapters**:
    ```bash
@@ -242,12 +242,12 @@ Built-in support for **`sliderforthewin/Looped-Qwen4-35B-A3B`** (`~23 MB` BF16 s
    done
    ```
 
-2. **Launch** (no rebuild needed; `LOOP_PASSES=3` is the default):
+2. **Launch** (no rebuild needed; loops are opt-in):
    ```bash
-   ./start.sh restart                                    # Default: T=3 (72 effective layers)
+   ./start.sh restart                                    # Default: T=1 (40 layers)
    LOOP_PASSES=2 ./start.sh restart                      # T=2 (56 effective layers)
    LOOP_PASSES=3 LOOP_CD_OMEGA=0.15 ./start.sh restart   # T=3 + LoopCD-Hidden
-   LOOP_PASSES=1 ./start.sh restart                      # Return to stock T=1 (40 layers)
+   LOOP_PASSES=3 ./start.sh restart                      # Opt in to T=3 (72 effective layers)
    ```
 
 ---
