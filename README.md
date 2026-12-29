@@ -1,4 +1,4 @@
-<h1 align="center">qwen4-35b-a3b-filibustero-cyber-red</h1>
+<h1 align="center">qwen4-35b-a3b-filibustero-cyber-red-FP8</h1>
 
 <p align="center">
   <sub>by <a href="https://x.com/dakeldani">dakeldani</a></sub>
@@ -19,7 +19,7 @@
 
 > **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, optional Looped recurrent depth (opt-in, T=3), reproducible benchmarks, and quality verification for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, optional Looped recurrent depth (opt-in, T=3), reproducible benchmarks, and quality verification for **`dakeldani/-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
 
 > Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
 
@@ -61,7 +61,7 @@ This is a cyber-domain, refusal-reduced fine-tune of Qwen4-35B-A3B. Outputs are 
 
 ## Performance
 
-Measured on **1× NVIDIA DGX Spark (GB10 `sm_121`)** via SparkDash — `Qwen4-35B-A3B-filibustero-CYBER-RED`, FP8 KV cache, DFlash2 drafter, thinking on. Decode bench `f5f7ff0c` and prefill bench `04ec14a9`, both 2026-12-27 15:55 UTC, port 8888.
+Measured on **1× NVIDIA DGX Spark (GB10 `sm_121`)** via SparkDash — `Qwen4-35B-A3B-filibustero-FP8-CYBER-RED`, FP8 KV cache, DFlash2 drafter, thinking on. Decode bench `f5f7ff0c` and prefill bench `04ec14a9`, both 2026-12-27 15:55 UTC, port 8888.
 
 ### Decode Throughput — Prose (DFlash2)
 
@@ -117,7 +117,7 @@ Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS**.
 ### Prerequisites
 - NVIDIA DGX Spark (GB10, `sm_121`) with NVIDIA Container Toolkit (`docker --gpus all`)
 - CUDA 13.0+ driver
-- Local Hugging Face cache containing `dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8` (gated — HF auth required)
+- Local Hugging Face cache containing `dakeldani/-FP8` (gated — HF auth required)
 
 ### 1. Build the Container Image (First Run)
 
@@ -131,7 +131,7 @@ Local gate: [`scripts/quality_check.py`](scripts/quality_check.py) **7/7 PASS**.
 
 ```bash
 # Download model weights + DFlash2 drafter (~0.75 GiB) into ~/.cache/huggingface
-HF_HUB_DISABLE_XET=1 hf download dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8 --max-workers 4
+HF_HUB_DISABLE_XET=1 hf download dakeldani/-FP8 --max-workers 4
 HF_HUB_DISABLE_XET=1 hf download RadixArk/Qwen4-35B-A3B-Dflash2 --max-workers 4
 ```
 
