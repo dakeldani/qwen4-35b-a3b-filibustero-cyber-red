@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/filibustero-cyber-red-banner.png" alt="Filibustero Cyber-Red — Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
+  <img src=".github/filibustero-cyber-red-banner.webp" alt="Filibustero Cyber-Red — Qwen4-35B-A3B FP8 for DGX Spark" width="100%" />
 </p>
 
 > **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
