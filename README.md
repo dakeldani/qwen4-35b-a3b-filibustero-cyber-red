@@ -19,7 +19,7 @@
 
 > **Agents: read [`AGENTS.md`](AGENTS.md) first** — top-to-bottom setup (build, weights, pinned v2.2 loop sidecar adapters, config, dry-run, start/stop, verification) and working rules.
 
-High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, optional Looped recurrent depth (opt-in, T=3), reproducible benchmarks, and quality verification for **`dakeldani/-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
+High-performance local serving, custom Blackwell CUDA kernels, DFlash2 speculative drafting, optional Looped recurrent depth (opt-in, T=3), and reproducible benchmarks for **`dakeldani/qwen4-35b-a3b-filibustero-cyber-red-FP8`** — our homegrown red-team cybersecurity post-training of Qwen4-35B-A3B — on **NVIDIA DGX Spark (GB10, `sm_121`)** using **TensorFold (`flashnext`)**.
 
 > Fork of the original recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark)** (Recipe v1.1, 2026-12-06). This branch makes the filibustero cyber-red lane the only default; the stock Qwen4 lane and the `CYBER` switch are removed. Kernel work, serving recipes, and the quality suite remain MiaAI-Lab's.
 
